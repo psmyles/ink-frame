@@ -158,9 +158,11 @@ Uint8List ordered(Uint8List rgba, int width, int height, List<List<int>> palette
   return out;
 }
 
-/// Random noise of strength 40; [random] is injectable for tests.
-Uint8List randomDither(Uint8List rgba, int width, int height, List<List<int>> palette, RandomType type, double Function() random) {
-  const sc = 40;
+/// Random noise of [strength] (ink-frame-lab's 40 by default); [random] is
+/// injectable for tests.
+Uint8List randomDither(Uint8List rgba, int width, int height, List<List<int>> palette, RandomType type, double Function() random,
+    {double strength = 40}) {
+  final sc = strength;
   final n = width * height;
   final out = Uint8List(n);
   for (var i = 0; i < n; i++) {

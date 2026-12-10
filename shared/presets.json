@@ -8,6 +8,15 @@
         "h": 480
       },
       "palette": "spectra6"
+    },
+    {
+      "id": "reTerminal E1003 10.3",
+      "name": "reTerminal E1003 10.3\"",
+      "resolution": {
+        "w": 1872,
+        "h": 1404
+      },
+      "palette": "gray16"
     }
   ],
   "palettes": [
@@ -101,6 +110,92 @@
           "name": "yellow",
           "color": "#F3CF11",
           "deviceColor": "#ffff00"
+        }
+      ]
+    },
+    {
+      "id": "gray16",
+      "name": "16 greys",
+      "colors": [
+        {
+          "name": "black",
+          "color": "#2C2C2C",
+          "deviceColor": "#000000"
+        },
+        {
+          "name": "gray1",
+          "color": "#323232",
+          "deviceColor": "#111111"
+        },
+        {
+          "name": "gray2",
+          "color": "#373737",
+          "deviceColor": "#222222"
+        },
+        {
+          "name": "gray3",
+          "color": "#3B3B3B",
+          "deviceColor": "#333333"
+        },
+        {
+          "name": "gray4",
+          "color": "#424242",
+          "deviceColor": "#444444"
+        },
+        {
+          "name": "gray5",
+          "color": "#464646",
+          "deviceColor": "#555555"
+        },
+        {
+          "name": "gray6",
+          "color": "#4F4F4F",
+          "deviceColor": "#666666"
+        },
+        {
+          "name": "gray7",
+          "color": "#555555",
+          "deviceColor": "#777777"
+        },
+        {
+          "name": "gray8",
+          "color": "#575757",
+          "deviceColor": "#888888"
+        },
+        {
+          "name": "gray9",
+          "color": "#5F5F5F",
+          "deviceColor": "#999999"
+        },
+        {
+          "name": "gray10",
+          "color": "#666666",
+          "deviceColor": "#aaaaaa"
+        },
+        {
+          "name": "gray11",
+          "color": "#6F6F6F",
+          "deviceColor": "#bbbbbb"
+        },
+        {
+          "name": "gray12",
+          "color": "#737373",
+          "deviceColor": "#cccccc"
+        },
+        {
+          "name": "gray13",
+          "color": "#7A7A7A",
+          "deviceColor": "#dddddd"
+        },
+        {
+          "name": "gray14",
+          "color": "#7F7F7F",
+          "deviceColor": "#eeeeee"
+        },
+        {
+          "name": "white",
+          "color": "#858585",
+          "deviceColor": "#ffffff"
         }
       ]
     }

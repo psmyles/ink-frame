@@ -15,4 +15,5 @@ export const DisplayOrder = z.enum(["random", "sequential"]);
 export const BatteryDisplay = z.enum(["bar", "number"]);
 export const Timezone = z.string().max(64);
 
-export const MAX_IMAGE_BYTES = 524288;
+// 2 MiB since 0009 (the E1003's 1872×1404 photos); 512 KiB before.
+export const MAX_IMAGE_BYTES = 2097152;

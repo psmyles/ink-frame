@@ -5,6 +5,7 @@
 // capitals). Ids that firmware builds depend on are pinned here; the rest are slugged.
 const MODEL_ID_OVERRIDES: Record<string, string> = {
   "reTerminal E1002 7.3": "reterminal-e1002",
+  "reTerminal E1003 10.3": "reterminal-e1003",
 };
 
 type Presets = {

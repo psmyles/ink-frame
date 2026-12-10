@@ -162,7 +162,7 @@ Deno.test({
         assertEquals(dup.body.error.details.image_id, imageIds[0]);
 
         const big = await call("POST", "/app-api/images/request-upload", {
-          token: A.token, body: { sha256: "a".repeat(64), bytes: 600000, width: 800, height: 480 },
+          token: A.token, body: { sha256: "a".repeat(64), bytes: 2200000, width: 800, height: 480 },
         });
         expectError(big, 413, "too_large");
 

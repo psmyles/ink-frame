@@ -13,10 +13,19 @@ import 'dart:typed_data';
 
 import 'color_space.dart';
 import 'palette.dart';
+import 'tone.dart' as tone show lightnessMapped;
 
 class Fidelity {
-  Fidelity(Uint8List sourceRgba, this.width, this.height, this.palette, {this.sigma = 1.5})
-      : _target = _oklab(_blur(_linear(sourceRgba), width, height, sigma)),
+  // On a greyscale panel the target is the source's lightness: colour it can't show
+  // would otherwise cost every setting alike and only blur the comparison. With
+  // [lightnessMapped], it is that lightness as RangeMapping.lightness puts it on the
+  // panel, relative to the panel's white.
+  Fidelity(Uint8List sourceRgba, this.width, this.height, this.palette, {this.sigma = 1.5, bool lightnessMapped = false})
+      : _target = _oklab(_blur(
+            lightnessMapped && palette.isGrey ? _mapped(sourceRgba, palette) : _linear(sourceRgba, grey: palette.isGrey),
+            width,
+            height,
+            sigma)),
         _white = _whiteOf(palette);
 
   final int width, height;
@@ -110,12 +119,30 @@ class Fidelity {
     return out;
   }
 
-  static Float32List _linear(Uint8List rgba) {
+  static Float32List _mapped(Uint8List rgba, Palette p) {
+    final ys = [for (final c in p.colors) rec709Luminance(c[0], c[1], c[2])];
+    final yb = ys.reduce(math.min), yw = ys.reduce(math.max);
+    final lut = Float64List.fromList([for (var v = 0; v < 256; v++) tone.lightnessMapped(srgbToLinear(v), yb, yw) / yw]);
+    final lin = _linear(rgba, grey: true);
+    final out = Float32List(lin.length);
+    for (var i = 0; i < lin.length; i += 3) {
+      // The source's luminance back to its 8-bit grey, as the pipeline sees it.
+      out[i] = out[i + 1] = out[i + 2] = lut[linearToSrgb(lin[i])];
+    }
+    return out;
+  }
+
+  static Float32List _linear(Uint8List rgba, {bool grey = false}) {
     final out = Float32List(rgba.length ~/ 4 * 3);
     for (var i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
-      out[j] = srgbToLinear(rgba[i]);
-      out[j + 1] = srgbToLinear(rgba[i + 1]);
-      out[j + 2] = srgbToLinear(rgba[i + 2]);
+      final r = srgbToLinear(rgba[i]), g = srgbToLinear(rgba[i + 1]), b = srgbToLinear(rgba[i + 2]);
+      if (grey) {
+        out[j] = out[j + 1] = out[j + 2] = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
+      } else {
+        out[j] = r;
+        out[j + 1] = g;
+        out[j + 2] = b;
+      }
     }
     return out;
   }

@@ -141,14 +141,23 @@ OdSettings settingsFor(PhotoAdjustments a, OdSettings base) {
   final sized = frameSized(j);
   final w = j.outWidth, h = j.outHeight;
   final auto = j.adjustments.automatic ? (j.autoSettings ?? autoSettings(sized, w, h, j.palette)) : null;
-  final s = settingsFor(j.adjustments, auto ?? faithful);
+  final s = settingsFor(j.adjustments, auto ?? faithfulFor(j.palette));
   final indices = switch (j.adjustments.pattern) {
     DotPattern.grid => lab.ordered(_adjusted(sized, w, h, j.palette, s), w, h, j.palette.colors, 4, 4),
     DotPattern.grainy => lab.randomDither(_adjusted(sized, w, h, j.palette, s), w, h, j.palette.colors, lab.RandomType.luma,
-        random ?? math.Random().nextDouble),
+        random ?? math.Random().nextDouble,
+        strength: j.palette.isGrey ? greyStep(j.palette) : 40),
     _ => runPipeline(sized, w, h, j.palette, s),
   };
   return (indices, auto);
+}
+
+/// The average gap between neighbouring greys of a greyscale panel (0–255): Grainy's
+/// noise there. Its usual ±20 suits a few far-apart inks; between 16 greys ~10 apart
+/// it is ±2 levels of pure noise (and twice the file size).
+double greyStep(Palette p) {
+  final v = [for (final c in p.colors) (c[0] + c[1] + c[2]) / 3]..sort();
+  return (v.last - v.first) / (v.length - 1);
 }
 
 Uint8List _adjusted(Uint8List rgba, int w, int h, Palette p, OdSettings s) {

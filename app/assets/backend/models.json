@@ -4,5 +4,11 @@
     "name": "reTerminal E1002 7.3\"",
     "width": 800,
     "height": 480
+  },
+  {
+    "id": "reterminal-e1003",
+    "name": "reTerminal E1003 10.3\"",
+    "width": 1872,
+    "height": 1404
   }
 ]

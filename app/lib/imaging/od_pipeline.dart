@@ -30,6 +30,10 @@ enum RangeMapping {
   /// (its black plus a few dots of other inks to cancel the black's tint), so
   /// shadows stay grey instead of taking on the tint of the panel's black.
   mediaRelativeNeutral,
+
+  /// Greyscale panels: the photo's lightness (L*) spread evenly from the panel's black
+  /// to its white (tone.dart's [lightnessMapped]).
+  lightness,
 }
 
 /// `ProcessingSettings` (types.ts). Field names and ranges as there.
@@ -185,10 +189,15 @@ const _kernels = {
 
 /// Adjusts [rgba] in place: steps 1.5–6 of runPipeline.
 void adjust(Uint8List rgba, int width, int height, Palette palette, OdSettings s) {
+  // A greyscale panel shows lightness only: work on that from the start, so colour
+  // never reaches the dithering (where its error would spread as blotches of grey).
+  if (palette.isGrey) toLuminance(rgba);
   if (s.clarity != 0) applyClarity(rgba, width, height, s.clarity, s.clarityRadius);
   if (s.compressDynamicRange) {
     final (black, white) = blackWhite(palette);
-    if (s.rangeMapping == RangeMapping.mediaRelative) {
+    if (s.rangeMapping == RangeMapping.lightness) {
+      mapLightness(rgba, black, white);
+    } else if (s.rangeMapping == RangeMapping.mediaRelative) {
       mapToMediaRange(rgba, black, white);
     } else if (s.rangeMapping == RangeMapping.mediaRelativeNeutral) {
       mapToMediaRangeLinear(rgba, neutralBlack(palette, white), white);
@@ -258,6 +267,11 @@ Float32List buildVarianceMap(Uint8List data, int w, int h) {
 /// nearest colour chosen in [OdSettings.distSpace].
 Uint8List errorDiffuse(Uint8List src, int w, int h, Palette palette, OdSettings s) {
   final errSpace = s.errorSpace, distSpace = s.distSpace;
+  if (palette.isGrey &&
+      errSpace == ColorSpace.linear &&
+      (distSpace == ColorSpace.linear || distSpace == ColorSpace.oklab || distSpace == ColorSpace.oklabChroma)) {
+    return _errorDiffuseGrey(src, w, h, palette, s);
+  }
   final kernel = Kernel.all[_kernels[s.algorithm] ?? 'floydSteinberg']!;
   final n = palette.length;
   final tmp = Float64List(3);
@@ -352,6 +366,68 @@ Uint8List errorDiffuse(Uint8List src, int w, int h, Palette palette, OdSettings 
           buf[ni] += err0 * f;
           buf[ni + 1] += err1 * f;
           buf[ni + 2] += err2 * f;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// errorDiffuse for a greyscale panel, whose input [adjust] has already made grey:
+/// one channel instead of three. The error is luminance in linear light, as on the
+/// three-channel path; the nearest grey is chosen by OKLab lightness (for a grey, the
+/// cube root of its luminance), or by luminance when [OdSettings.distSpace] is
+/// linear. Palette greys count by their luminance, so a calibration with a slight
+/// tint still works.
+Uint8List _errorDiffuseGrey(Uint8List src, int w, int h, Palette palette, OdSettings s) {
+  final kernel = Kernel.all[_kernels[s.algorithm] ?? 'floydSteinberg']!;
+  final n = palette.length;
+  final byLightness = s.distSpace != ColorSpace.linear;
+  final tmp = Float64List(3);
+  final errPal = Float64List(n), distPal = Float64List(n);
+  for (var i = 0; i < n; i++) {
+    final c = palette.colors[i];
+    final lr = srgbToLinear(c[0]), lg = srgbToLinear(c[1]), lb = srgbToLinear(c[2]);
+    errPal[i] = 0.2126729 * lr + 0.7151522 * lg + 0.0721750 * lb;
+    linearToOklabInto(lr, lg, lb, tmp);
+    distPal[i] = byLightness ? tmp[0] : errPal[i];
+  }
+
+  final buf = Float32List(w * h);
+  for (var i = 0; i < w * h; i++) {
+    buf[i] = 0.2126729 * srgbToLinear(src[i * 4]) +
+        0.7151522 * srgbToLinear(src[i * 4 + 1]) +
+        0.0721750 * srgbToLinear(src[i * 4 + 2]);
+  }
+  final varMap = s.localVarianceDetection ? buildVarianceMap(src, w, h) : null;
+  final out = Uint8List(w * h);
+  final weights = kernel.weights;
+  final divisor = kernel.divisor;
+
+  for (var y = 0; y < h; y++) {
+    final ltr = !s.serpentine || y % 2 == 0;
+    final xStart = ltr ? 0 : w - 1, xEnd = ltr ? w : -1, xStep = ltr ? 1 : -1;
+    for (var x = xStart; x != xEnd; x += xStep) {
+      final e = math.min(1.0, math.max(0.0, buf[y * w + x].toDouble()));
+      final dp = byLightness ? cbrt(e) : e;
+      var best = 0;
+      var bestDist = double.infinity;
+      for (var i = 0; i < n; i++) {
+        final d = (dp - distPal[i]).abs();
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      out[y * w + x] = best;
+
+      final strength = varMap != null ? s.ditherStrength * varMap[y * w + x] : s.ditherStrength;
+      if (strength > 0) {
+        final err = (e - errPal[best]) * strength;
+        for (final k in weights) {
+          final nx = x + (ltr ? k[0] : -k[0]), ny = y + k[1];
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+          buf[ny * w + nx] += err * (k[2] / divisor);
         }
       }
     }

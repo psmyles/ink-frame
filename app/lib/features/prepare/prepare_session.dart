@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../imaging/auto.dart' show autoSettings, faithful;
+import '../../imaging/auto.dart' show autoSettings, faithfulFor;
 import '../../imaging/dither.dart' show preview;
 import '../../imaging/od_pipeline.dart' show OdSettings;
 import '../../imaging/palette.dart';
@@ -82,9 +82,16 @@ void _tune((SendPort, PhotoJob) args) {
 
 /// One photo being prepared: its (possibly rotated) pixels, crop and adjustments.
 class PrepItem {
-  PrepItem(this.source) : image = source.image, rgba = source.rgba, width = source.width, height = source.height;
+  PrepItem(this.source, this._faithful)
+      : image = source.image,
+        rgba = source.rgba,
+        width = source.width,
+        height = source.height;
 
   final SourcePhoto source;
+
+  /// The untuned baseline for the frame's panel.
+  final OdSettings _faithful;
   ui.Image image;
   Uint8List rgba;
   int width, height;
@@ -110,7 +117,7 @@ class PrepItem {
 
   /// What the quick preview uses for Automatic: the real settings once found,
   /// meanwhile the last ones found, or the untuned baseline.
-  OdSettings? get _settings => adjustments.automatic ? (auto ?? _guess ?? faithful) : null;
+  OdSettings? get _settings => adjustments.automatic ? (auto ?? _guess ?? _faithful) : null;
 
   bool get _needsRender => _previewVersion != _version || !identical(_previewSettings, _settings);
 
@@ -136,7 +143,7 @@ class PrepItem {
 ///   search that's under way.
 /// The photo open in the editor goes first in both lanes.
 class PrepareSession extends ChangeNotifier {
-  PrepareSession(this.model, List<SourcePhoto> photos, this._engine) : items = [for (final p in photos) PrepItem(p)] {
+  PrepareSession(this.model, List<SourcePhoto> photos, this._engine) : items = [for (final p in photos) PrepItem(p, faithfulFor(model.palette))] {
     _pump();
   }
 
@@ -216,7 +223,7 @@ class PrepareSession extends ChangeNotifier {
   }
 
   void add(List<SourcePhoto> photos) {
-    items.addAll([for (final p in photos) PrepItem(p)]);
+    items.addAll([for (final p in photos) PrepItem(p, faithfulFor(model.palette))]);
     notifyListeners();
     _pump();
   }

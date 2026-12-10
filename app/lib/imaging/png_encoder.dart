@@ -8,6 +8,7 @@
 // PLTE holds the palette's device colours, so it gets the pure panel colours back.
 
 import 'dart:io' show ZLibCodec, ZLibOption;
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'zopfli.dart';
@@ -72,12 +73,17 @@ class PngEncoder {
       if (best == null || e.bytes.length < best.bytes.length) best = e;
     }
     if (zopfli <= 0) return best!;
-    final z = encodeWith(indices, width, height, palette, best!.candidate, zopfliIterations: zopfli);
+    // Above ~1 MP (the E1003's 2.6 MP) Zopfli's match search is most of the time: a
+    // shorter one and 5 iterations take ~2.3 s instead of ~4 s per photo on a Mac,
+    // for 0.7 % more bytes (still ~5 % under zlib's best).
+    final large = width * height > 1000000;
+    final z = encodeWith(indices, width, height, palette, best!.candidate,
+        zopfliIterations: large ? math.min(zopfli, 5) : zopfli, zopfliMaxChain: large ? 256 : 1024);
     return z.bytes.length < best.bytes.length ? z : best;
   }
 
   static PngEncoded encodeWith(Uint8List indices, int width, int height, List<List<int>> palette, PngCandidate c,
-      {int zopfliIterations = 0}) {
+      {int zopfliIterations = 0, int zopfliMaxChain = 1024}) {
     assert(indices.length == width * height);
 
     // Keep only used colours, numbered per [c.order].
@@ -117,7 +123,7 @@ class PngEncoder {
 
     final raw = _filter(packed, rowBytes, height, c.filter);
     final idat = zopfliIterations > 0
-        ? Zopfli.zlib(raw, iterations: zopfliIterations)
+        ? Zopfli.zlib(raw, iterations: zopfliIterations, maxChain: zopfliMaxChain)
         : Uint8List.fromList(ZLibCodec(level: 9, memLevel: 9, windowBits: 15, strategy: c.strategy).encode(raw));
 
     final plte = Uint8List(used.length * 3);

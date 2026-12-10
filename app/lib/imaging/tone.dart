@@ -25,6 +25,42 @@ void compressDynamicRange(Uint8List data, List<int> black, List<int> white) {
   }
 }
 
+/// Each pixel → the grey of the same luminance (linear light, Rec. 709), for a
+/// greyscale panel: a saturated red and a grey that look equally light come out the
+/// same, and no colour error is left to diffuse.
+void toLuminance(Uint8List data) {
+  for (var i = 0; i < data.length; i += 4) {
+    final y = 0.2126729 * srgbToLinear(data[i]) + 0.7151522 * srgbToLinear(data[i + 1]) + 0.0721750 * srgbToLinear(data[i + 2]);
+    data[i] = data[i + 1] = data[i + 2] = linearToSrgb(y);
+  }
+}
+
+/// CIE L* (0–100) of a relative luminance (0–1), and back.
+double lstarOf(double y) => y > 216 / 24389 ? 116 * math.pow(y, 1 / 3) - 16 : y * 24389 / 27;
+double luminanceOfLstar(double l) => l > 8 ? math.pow((l + 16) / 116, 3).toDouble() : l * 27 / 24389;
+
+/// For a greyscale panel: the luminance that source luminance [y] maps to. The source's
+/// lightness (L*, 0–100) is spread evenly from the panel's black ([blackY]) to its
+/// white. Mapping linear light instead ([mapToMediaRange]) suits a panel whose white is
+/// near paper's; on a dim one (the E1003: white L* 55, black 18) it leaves a mid grey at
+/// L* 30 and the shadows on the darkest few greys, which looks too dark. On the E1003
+/// the user preferred this to that and to versions brighter still (PLAN.md §16).
+double lightnessMapped(double y, double blackY, double whiteY) {
+  final lb = lstarOf(blackY), lw = lstarOf(whiteY);
+  return luminanceOfLstar(lb + math.max(0.0, lstarOf(y)) / 100 * (lw - lb));
+}
+
+/// [lightnessMapped] on every pixel of a greyscale image.
+void mapLightness(Uint8List data, List<int> black, List<int> white) {
+  final yb = rec709Luminance(black[0], black[1], black[2]), yw = rec709Luminance(white[0], white[1], white[2]);
+  final lut = Uint8List.fromList([for (var v = 0; v < 256; v++) linearToSrgb(lightnessMapped(srgbToLinear(v), yb, yw))]);
+  for (var i = 0; i < data.length; i += 4) {
+    data[i] = lut[data[i]];
+    data[i + 1] = lut[data[i + 1]];
+    data[i + 2] = lut[data[i + 2]];
+  }
+}
+
 /// Per channel in linear light: 0 → the panel's black, 1 → its white.
 void mapToMediaRange(Uint8List data, List<int> black, List<int> white) {
   final luts = [

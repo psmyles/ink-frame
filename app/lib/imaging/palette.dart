@@ -19,6 +19,11 @@ class Palette {
 
   int get length => colors.length;
 
+  /// A greyscale panel (the E1003's 16 greys): every device colour is neutral. Its
+  /// photos are processed as lightness only (od_pipeline.dart). Decided by the device
+  /// colours, so a calibration with a slight tint keeps it grey.
+  bool get isGrey => deviceColors.every((c) => c[0] == c[1] && c[1] == c[2]);
+
   /// From a presets/DB palette: `{id, colors: [{name, color, deviceColor}]}`.
   factory Palette.fromJson(Map<String, dynamic> j) {
     final entries = (j['colors'] as List).cast<Map<String, dynamic>>();

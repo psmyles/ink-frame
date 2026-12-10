@@ -156,6 +156,7 @@ class _PhotoEditorState extends State<PhotoEditor> {
         );
         final adjust = AdjustControls(
           value: it.adjustments,
+          showColour: !s.model.palette.isGrey,
           onChanged: (a) => s.setAdjustments(it, a),
           onStartOver: it.isOriginal ? null : () => s.reset(it),
           onUseForAll: s.items.length > 1
@@ -247,11 +248,18 @@ class _HoldButton extends StatelessWidget {
   );
 }
 
-/// Automatic, three plain sliders, the dot pattern behind More options, then
-/// Use for all / Start over.
+/// Automatic, three plain sliders (two on a greyscale panel: no Colour), the dot
+/// pattern behind More options, then Use for all / Start over.
 /// No technical words (app-flow §3.3).
 class AdjustControls extends StatelessWidget {
-  const AdjustControls({super.key, required this.value, required this.onChanged, this.onUseForAll, this.onStartOver});
+  const AdjustControls({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.onUseForAll,
+    this.onStartOver,
+    this.showColour = true,
+  });
 
   final PhotoAdjustments value;
   final ValueChanged<PhotoAdjustments> onChanged;
@@ -261,6 +269,9 @@ class AdjustControls extends StatelessWidget {
 
   /// Null with a single photo.
   final VoidCallback? onUseForAll;
+
+  /// False for a greyscale panel, whose photos are lightness only.
+  final bool showColour;
 
   @override
   Widget build(BuildContext context) {
@@ -307,8 +318,10 @@ class AdjustControls extends StatelessWidget {
         line,
         slider(l.contrast, value.contrast, (x) => value.copyWith(contrast: x)),
         line,
-        slider(l.colour, value.colour, (x) => value.copyWith(colour: x)),
-        line,
+        if (showColour) ...[
+          slider(l.colour, value.colour, (x) => value.copyWith(colour: x)),
+          line,
+        ],
         ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
