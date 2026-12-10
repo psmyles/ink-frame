@@ -208,6 +208,41 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('delete on a phone: the keyboard hides the owner tools, it still deletes', (tester) async {
+    // A phone-sized screen: Delete this album is the last row, and the dialog's keyboard
+    // shrinks Settings so that row scrolls out and is disposed while the dialog is open.
+    final platform = FakePlatform();
+    platform.projects[kitchen.ref] = FakeProject(kitchen.ref, 'Ink Frame - Kitchen')..status = 'ACTIVE_HEALTHY';
+    final store = MemoryStore();
+    await pumpFrameScreen(
+      tester,
+      () => const SettingsScreen(address: kitchen),
+      address: kitchen,
+      me: priya,
+      owner: priya,
+      store: store,
+      size: const Size(390, 844),
+      overrides: [
+        platformConnectedProvider.overrideWith((ref) async => true),
+        provisionerProvider.overrideWith((ref) async => platform.provisioner()),
+      ],
+    );
+    await tester.scrollUntilVisible(find.text('Delete this album'), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete this album'));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Kitchen');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(platform.projects, isEmpty);
+    expect(await FramesRepository(store).load(), isEmpty);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
   testWidgets('owner tools without Supabase connected on this device', (tester) async {
     await open(tester);
     await tester.scrollUntilVisible(find.text('Delete this album'), 200);

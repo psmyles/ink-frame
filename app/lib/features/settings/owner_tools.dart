@@ -79,23 +79,28 @@ class OwnerTools extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     if (!await ensureConnected(context, ref) || !context.mounted) return;
-    final confirmed = await showDialog<bool>(context: context, builder: (_) => _DeleteFrameDialog(frameName: frameName));
-    if (confirmed != true || !context.mounted) return;
-
+    // Everything needed after the dialog, taken now. On a phone the dialog's keyboard
+    // shrinks Settings, and these tools, its last rows, scroll out and are disposed
+    // (this widget's context and ref with them) while the name is typed.
+    final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final navigator = Navigator.of(context);
-    final error = await withProgress(context, l.deletingAlbum(frameName), () async {
-      await (await ref.read(provisionerProvider.future)).deleteFrame(address.ref);
+    final root = Navigator.of(context, rootNavigator: true);
+    final confirmed = await showDialog<bool>(context: context, builder: (_) => _DeleteFrameDialog(frameName: frameName));
+    if (confirmed != true || !root.mounted) return;
+
+    final error = await withProgress(root.context, l.deletingAlbum(frameName), () async {
+      await (await container.read(provisionerProvider.future)).deleteFrame(address.ref);
     });
     if (error != null) {
       messenger.showSnackBar(SnackBar(content: Text(_failure(l, error, l.deleteAlbumFailed(frameName)))));
       return;
     }
-    unawaited(ref.read(frameDirectoryProvider).remove([address]));
-    await ref.read(framesProvider.notifier).remove(address);
+    unawaited(container.read(frameDirectoryProvider).remove([address]));
+    await container.read(framesProvider.notifier).remove(address);
     // Close the side sheet (or page) first: going Home doesn't remove a sheet.
-    if (navigator.canPop()) navigator.pop();
+    if (navigator.mounted && navigator.canPop()) navigator.pop();
     router.go('/home');
   }
 
