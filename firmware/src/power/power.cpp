@@ -2,7 +2,7 @@
 
 #include <esp_sleep.h>
 
-#include "board/e1002.h"
+#include "board/board.h"
 #include "core/battery.h"
 #include "display/display.h"
 #include "storage/sd_card.h"
@@ -59,6 +59,7 @@ void deepSleep(uint32_t seconds) {
   Serial.flush();
   card::unmount();
   display::sleep();
+  board::sleep();
   esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(seconds) * 1000000ULL);
   esp_sleep_enable_ext0_wakeup(static_cast<gpio_num_t>(GREEN_BUTTON), LOW);
   esp_sleep_enable_ext1_wakeup((1ULL << WHITE_BUTTON_RIGHT) | (1ULL << WHITE_BUTTON_LEFT), ESP_EXT1_WAKEUP_ANY_LOW);

@@ -2,8 +2,9 @@
 // on a throwaway project, and adds or removes its photos, so the firmware can be tried
 // end to end before Bluetooth (4b).
 //
-//   SUPABASE_PROJECT_REF=<ref> deno run --allow-all tools/dev/usb-connect.ts setup --ssid <wifi> [--photos 3] [--erase-sd]
+//   SUPABASE_PROJECT_REF=<ref> deno run --allow-all tools/dev/usb-connect.ts setup --ssid <wifi> [--photos 3] [--erase-sd] [--model reterminal-e1003]
 //   SUPABASE_PROJECT_REF=<ref> deno run --allow-all tools/dev/usb-connect.ts photos --add 5
+//   SUPABASE_PROJECT_REF=<ref> deno run --allow-all tools/dev/usb-connect.ts photos --file a.png --file b.png
 //   SUPABASE_PROJECT_REF=<ref> deno run --allow-all tools/dev/usb-connect.ts photos --clear
 //   SUPABASE_PROJECT_REF=<ref> deno run --allow-all tools/dev/usb-connect.ts remove
 //
@@ -30,8 +31,9 @@ import {
 } from "../../backend/supabase/tests/_lib.ts";
 
 const args = parseArgs(Deno.args, {
-  string: ["ssid", "photos", "add", "port"],
+  string: ["ssid", "photos", "add", "port", "model", "file"],
   boolean: ["erase-sd", "clear"],
+  collect: ["file"],
 });
 const cmd = args._[0];
 const stateFile = new URL("../../firmware/.env.usb-frame", import.meta.url);
@@ -52,10 +54,21 @@ async function ownerToken(s: Saved): Promise<string> {
   return data.session!.access_token;
 }
 
+// The album's panel size.
+async function panelSize(): Promise<{ width: number; height: number }> {
+  const [size] = await sql<{ width: number; height: number }>(
+    env,
+    "select m.width, m.height from public.frame f join public.device_models m on m.id = f.model_id",
+  );
+  return size;
+}
+
 async function addPhotos(token: string, n: number) {
   const [{ max }] = await sql<{ max: number }>(env, "select coalesce(count(*), 0)::int as max from public.images");
+  // Test patterns at the album's panel size.
+  const { width, height } = await panelSize();
   for (let i = 0; i < n; i++) {
-    const r = await upload({ token } as never, await makePng(800, 480, max + i + Date.now() % 1000));
+    const r = await upload({ token } as never, await makePng(width, height, max + i + Date.now() % 1000), width, height);
     if (r.status !== 200) throw new Error(`upload: ${r.status} ${JSON.stringify(r.body)}`);
   }
   console.log(`${n} photos added`);
@@ -71,7 +84,7 @@ if (cmd === "setup") {
   await purgeLeftovers();
   if (await hasRealFrame()) throw new Error("This project has a real frame owner; use a throwaway project.");
   const owner = await newUser("usb-owner");
-  await setupFrame(owner, "Tester", "Test album", "reterminal-e1002", "Asia/Kolkata");
+  await setupFrame(owner, "Tester", "Test album", args.model ?? "reterminal-e1002", "Asia/Kolkata");
   await Deno.writeTextFile(stateFile, JSON.stringify({ ref: env.ref, email: owner.email, password: owner.password }), {
     mode: 0o600,
   });
@@ -108,10 +121,23 @@ if (cmd === "setup") {
     console.log(`${rows.length} photos removed`);
   }
   if (args.add) await addPhotos(token, Number(args.add));
+  // PNGs made elsewhere (the app's pipeline, calibration patterns), uploaded as they are:
+  // the frame shows each pixel's colour as the nearest of its panel's.
+  const { width, height } = await panelSize();
+  for (const path of args.file as string[]) {
+    const png = await Deno.readFile(path);
+    const v = new DataView(png.buffer, png.byteOffset);
+    if (v.getUint32(12) !== 0x49484452) throw new Error(`${path}: not a PNG`);
+    const [w, h] = [v.getUint32(16), v.getUint32(20)];
+    if (w !== width || h !== height) throw new Error(`${path}: ${w}×${h}, the album's frame is ${width}×${height}`);
+    const r = await upload({ token } as never, png, w, h);
+    if (r.status !== 200) throw new Error(`upload ${path}: ${r.status} ${JSON.stringify(r.body)}`);
+    console.log(`added ${path}`);
+  }
 } else if (cmd === "remove") {
   await purgeLeftovers();
   await Deno.remove(stateFile).catch(() => {});
   console.log("test album and owner removed");
 } else {
-  console.log("usage: usb-connect.ts setup --ssid <wifi> [--photos N] [--erase-sd] | photos --add N | photos --clear | remove");
+  console.log("usage: usb-connect.ts setup --ssid <wifi> [--photos N] [--erase-sd] | photos --add N | photos --clear | photos --file <png> | remove");
 }

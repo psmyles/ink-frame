@@ -10,7 +10,8 @@
 
 namespace provisioning {
 
-// "e1002-<base MAC>", and its last 4 hex digits upper case (the frame's name: InkFrame-XXXX).
+// "<board>-<base MAC>" (e1002-…, e1003-…), and its last 4 hex digits upper case (the
+// frame's name: InkFrame-XXXX).
 String hwId();
 String suffix();
 String name();

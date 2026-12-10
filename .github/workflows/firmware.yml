@@ -1,5 +1,5 @@
 # Firmware (docs/ota.md). On pushes that touch it: the native tests, the signing tool's
-# tests and both builds. On a fw-v* tag (or by hand for an existing tag, e.g. to change
+# tests and every build. On a fw-v* tag (or by hand for an existing tag, e.g. to change
 # the rollout): a release build with that version, signed with the secret
 # FW_SIGNING_KEY, published as a GitHub release; then the Pages workflow puts the newest
 # release in the firmware feed.
@@ -46,7 +46,7 @@ jobs:
       - working-directory: firmware
         run: |
           pio test -e native
-          pio run -e reterminal_e1002 -e release
+          pio run -e reterminal_e1002 -e release -e reterminal_e1003 -e release_e1003
 
   release:
     # After a successful build on a tag; on its own when started by hand (build is skipped
@@ -63,7 +63,8 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
       ROLLOUT: ${{ inputs.rollout_percent || '100' }}
       MIN_BATTERY: ${{ inputs.min_battery_pct || '30' }}
-      MODEL: reterminal-e1002
+      # Each board's release build and model (tags from before a board existed lack its env).
+      BUILDS: release:reterminal-e1002 release_e1003:reterminal-e1003
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -77,26 +78,32 @@ jobs:
       - run: pip install platformio==6.2.0
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }
-      - name: Build
-        working-directory: firmware
-        run: INKFRAME_FW_VERSION="${TAG#fw-v}" pio run -e release
-      - name: Sign
+      - name: Build and sign
         env:
           FW_SIGNING_KEY: ${{ secrets.FW_SIGNING_KEY }}
-        run: >
-          deno run --allow-read --allow-write --allow-env tools/firmware/release.ts sign
-          --bin firmware/.pio/build/release/firmware.bin --version "${TAG#fw-v}" --model "$MODEL"
-          --rollout "$ROLLOUT" --min-battery "$MIN_BATTERY" --out feed
+        run: |
+          for b in $BUILDS; do
+            env="${b%%:*}" model="${b#*:}"
+            grep -q "^\[env:$env\]" firmware/platformio.ini || { echo "$TAG has no $env: skipped"; continue; }
+            (cd firmware && INKFRAME_FW_VERSION="${TAG#fw-v}" pio run -e "$env")
+            deno run --allow-read --allow-write --allow-env tools/firmware/release.ts sign \
+              --bin "firmware/.pio/build/$env/firmware.bin" --version "${TAG#fw-v}" --model "$model" \
+              --rollout "$ROLLOUT" --min-battery "$MIN_BATTERY" --out feed
+          done
       - name: Publish the release
         run: |
-          v="${TAG#fw-v}"
-          cp "feed/$MODEL/manifest.json" "$MODEL-manifest.json"
-          cp "feed/$MODEL/$v.bin" "$MODEL-$v.bin"
+          v="${TAG#fw-v}" files=()
+          for dir in feed/*/; do
+            model=$(basename "$dir")
+            cp "$dir/manifest.json" "$model-manifest.json"
+            cp "$dir/$v.bin" "$model-$v.bin"
+            files+=("$model-manifest.json" "$model-$v.bin")
+          done
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$MODEL-manifest.json" "$MODEL-$v.bin" --clobber
+            gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" "$MODEL-manifest.json" "$MODEL-$v.bin" --title "Firmware $v" \
-              --notes "Ink Frame firmware $v for the reTerminal E1002 (docs/ota.md). Frames install it from the feed by themselves."
+            gh release create "$TAG" "${files[@]}" --title "Firmware $v" \
+              --notes "Ink Frame firmware $v for the reTerminal E1002 and E1003 (docs/ota.md). Frames install it from the feed by themselves."
           fi
       - name: Into the feed
         run: gh workflow run pages.yml --ref main

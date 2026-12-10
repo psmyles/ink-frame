@@ -3,6 +3,8 @@
 // Pins from the E1002 schematic, as in reference/ink-frame-lab/firmware.
 #pragma once
 
+#define BOARD_HW_PREFIX "e1002"  // hw_id: "e1002-<base MAC>"
+
 // ePaper (SPI)
 #define EPD_SCK_PIN 7
 #define EPD_MOSI_PIN 9

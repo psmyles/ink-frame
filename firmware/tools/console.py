@@ -16,6 +16,7 @@ PlatformIO's Python, which has pyserial (README.md):
 """
 import argparse
 import getpass
+import glob
 import json
 import os
 import sys
@@ -97,7 +98,9 @@ def show(port, path, minutes, show_logs):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--port", default=os.environ.get("INKFRAME_PORT", "/dev/cu.usbserial-110"))
+    # The frame's USB serial chip: Apple's driver (E1002) or WCH's (E1003, README.md).
+    found = sorted(glob.glob("/dev/cu.usbserial-*") + glob.glob("/dev/cu.wchusbserial*"))
+    p.add_argument("--port", default=os.environ.get("INKFRAME_PORT", found[0] if found else "/dev/cu.usbserial-110"))
     p.add_argument("--logs", action="store_true", help="show the frame's logs too")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("info")

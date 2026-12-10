@@ -40,7 +40,7 @@ way; both have a test with the same expected string.
 
 ## On the frame
 
-Release builds (`pio run -e release`) check the feed after a successful check for photos,
+Release builds (`pio run -e release`, `-e release_e1003`) check their model's feed after a successful check for photos,
 at most every 20 hours, and every time the green button is pressed (`src/net/ota.cpp`).
 A frame installs a release only if all of these hold:
 
@@ -90,8 +90,10 @@ serial port during a trial: that resets the frame, and the bootloader goes back.
 
 1. Choose a version higher than the last release, and tag it: `git tag fw-v0.2.0 && git push origin fw-v0.2.0`.
 2. The Firmware workflow (`.github/workflows/firmware.yml`) runs the tests, builds
-   `env:release` with that version, signs it with the secret `FW_SIGNING_KEY`, and creates
-   the GitHub release with `reterminal-e1002-manifest.json` and `reterminal-e1002-<version>.bin`.
+   each board's release env with that version (`release` for the E1002, `release_e1003`),
+   signs them with the secret `FW_SIGNING_KEY`, and creates the GitHub release with each
+   model's `<model>-manifest.json` and `<model>-<version>.bin` (`reterminal-e1002-…`,
+   `reterminal-e1003-…`). A tag from before a board existed has no env for it and skips it.
    It then starts the Pages workflow, which puts the release in the feed.
 3. **Staged rollout:** Actions → Firmware → Run workflow, with the tag, a rollout
    percentage and a battery minimum. It builds and signs that version again with the new
@@ -101,7 +103,8 @@ serial port during a trial: that resets the frame, and the bootloader goes back.
    lower version, so republishing an older one does nothing.
 
 A new frame gets its first firmware over USB:
-`INKFRAME_FW_VERSION=<the latest release> pio run -e release -t upload` (from `firmware/`).
+`INKFRAME_FW_VERSION=<the latest release> pio run -e release -t upload` (from `firmware/`;
+`-e release_e1003` for the E1003).
 
 ## The signing key
 

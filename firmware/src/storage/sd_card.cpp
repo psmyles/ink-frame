@@ -3,7 +3,7 @@
 #include <SD.h>
 #include <esp_heap_caps.h>
 
-#include "board/e1002.h"
+#include "board/board.h"
 #include "board/spi_bus.h"
 #include "ff.h"
 #include "sd_diskio.h"

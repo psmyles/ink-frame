@@ -51,3 +51,11 @@ Photos already on the frame keep the dots they were given.
   toward the photo's values rather than back.
 - Dots of black mix as light does: a ½ checkerboard matched the linear-light average. Solid
   lines of the same coverage looked darker.
+
+## The E1003's 16 greys (2026-12-10)
+The `gray16` `color` values are measurements, not ours: OpenDisplay read an E1003 with an
+i1Pro spectrophotometer through its touch layer (`OpenDisplay/Firmware_Unified` PR #128,
+`panels/palettes/gray16_3000_OD505CD8.json`, absolute L* under D50). Black is L* 18, white
+only L* 55, with uneven steps of 1.1–3.6 L* between. Our first estimate (white L* 78) was
+far too light. `make_grey_patterns.py`'s charts are for checking a frame by eye: the 16
+steps (`grey-1-levels.png`) and its orientation (`grey-2-orientation.png`).

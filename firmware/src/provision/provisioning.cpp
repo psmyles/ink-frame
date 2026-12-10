@@ -4,6 +4,7 @@
 
 #include <vector>
 
+#include "board/board.h"
 #include "core/manifest.h"
 #include "display/display.h"
 #include "net/api_client.h"
@@ -19,7 +20,7 @@ String hwId() {
   uint8_t mac[6];
   esp_read_mac(mac, ESP_MAC_WIFI_STA);
   char s[24];
-  snprintf(s, sizeof s, "e1002-%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  snprintf(s, sizeof s, BOARD_HW_PREFIX "-%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
   return String(s);
 }
 

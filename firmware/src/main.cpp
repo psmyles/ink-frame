@@ -4,7 +4,7 @@
 #include <esp_random.h>
 #include <time.h>
 
-#include "board/e1002.h"
+#include "board/board.h"
 #include "board/spi_bus.h"
 #include "config/nvs_settings.h"
 #include "core/manifest.h"
@@ -94,6 +94,7 @@ void setup() {
 #ifdef INKFRAME_TEST_CRASH
   abort();  // a firmware that never starts, for trying the rollback (docs/ota.md)
 #endif
+  board::wake();
   pinMode(GREEN_BUTTON, INPUT_PULLUP);
   pinMode(WHITE_BUTTON_RIGHT, INPUT_PULLUP);
   pinMode(WHITE_BUTTON_LEFT, INPUT_PULLUP);

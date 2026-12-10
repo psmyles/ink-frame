@@ -48,7 +48,7 @@ static bool writeAtomic(const char* path, const char* tmp, const std::string& co
     SD.remove(tmp);
     return false;
   }
-  SD.remove(path);
+  if (SD.exists(path)) SD.remove(path);  // (removing a missing file logs an error)
   return SD.rename(tmp, path);
 }
 
@@ -137,7 +137,7 @@ String tmpPath(const std::string& id) {
 bool commit(const std::string& id) {
   ensureDir(manifest::shardDir(id).c_str());
   const std::string to = manifest::imagePath(id);
-  SD.remove(to.c_str());
+  if (SD.exists(to.c_str())) SD.remove(to.c_str());
   return SD.rename(tmpPath(id), to.c_str());
 }
 
@@ -149,7 +149,7 @@ std::vector<std::string> loadNewest() {
 
 void saveNewest(const std::vector<std::string>& ids) {
   if (ids.empty()) {
-    SD.remove(kNewest);
+    if (SD.exists(kNewest)) SD.remove(kNewest);
     return;
   }
   std::string s;
