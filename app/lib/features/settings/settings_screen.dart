@@ -11,6 +11,7 @@ import '../../state/frame_admin.dart';
 import '../../state/photos.dart';
 import '../../state/providers.dart';
 import '../../state/setup.dart';
+import '../../widgets/app_version.dart';
 import '../../widgets/formatting.dart';
 import '../../widgets/side_panel.dart';
 import '../../widgets/text_prompt.dart';
@@ -179,6 +180,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String batteryLabel(int? v) => v == null ? l.off : l.percent(v);
     final batteryDisplay = _v('battery_display', f.batteryDisplay);
     final (city, region) = timeZoneParts(timezone);
+    final version = appVersion(context, ref.watch(packageVersionProvider).value ?? '');
     // "Frame F7C4" (what its setup screen shows), then its software and battery.
     final suffix = f.hwSuffix;
     final hardwareDetails = [
@@ -373,6 +375,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _Section(l.sectionOwner),
           OwnerTools(address: _a, frameName: name),
         ],
+        // The app's own version (when it was built), not the frame's software above.
+        if (version.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+            child: Text(l.appVersion(version),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
       ],
     );
   }

@@ -516,6 +516,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String appVersion(String v) {
+    return 'App version $v';
+  }
+
+  @override
+  String dateAndTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
   String get developerMode => 'Developer mode';
 
   @override

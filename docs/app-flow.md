@@ -261,7 +261,7 @@ Card = latest photo as the cover, name, "Set up by …" when it isn't yours, and
 - The album screen header shows the same plus battery and signal.
 
 ### 4.3 Settings (owner edits; others see them read-only)
-Grouped (2026-10-04) as **Album** (name, storage), **The frame** (the hardware: its 4 characters, software and battery, memory card, model, connect / disconnect), then **Showing photos**, **Checking for new photos**, **Battery** and, for the owner, **Owner tools**.
+Grouped (2026-10-04) as **Album** (name, storage), **The frame** (the hardware: its 4 characters, software and battery, memory card, model, connect / disconnect), then **Showing photos**, **Checking for new photos**, **Battery** and, for the owner, **Owner tools**. At the very bottom, for everyone: **App version** and when this copy of the app was built, in the device's time zone and clock format ("App version Dec 11, 2026, 12:10 PM"; 2026-12-11), so it isn't mistaken for the frame's software above.
 
 | Setting | Control | Values |
 |---|---|---|
@@ -358,7 +358,7 @@ Consequence to accept: someone who joined with **Apple** on an iPhone can't sign
 - **Use on another device** (§1.4).
 - **Sign out**.
 - **Delete my account** (albums you set up need your Supabase account connected; it asks if not): lists your albums. For albums set up by others: you leave, with an "Also delete my photos" checkbox. For albums you own: they are **deleted** (shown by name, with the §4.4 warning). One typed confirmation for the lot.
-- About/licences; **Developer** (dev mode toggle via 7 taps on the version).
+- About/licences; **Developer** (dev mode toggle via 7 taps on the version). The version is the app's build time, as at the bottom of Settings (§4.3).
 
 ---
 

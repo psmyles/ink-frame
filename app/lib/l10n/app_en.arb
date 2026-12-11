@@ -237,6 +237,26 @@
   "signOut": "Sign out",
   "signOutConfirm": "Sign out on this device? Your albums come back when you sign in again with the same account.",
   "version": "Version {v}",
+  "appVersion": "App version {v}",
+  "@appVersion": {
+    "description": "At the bottom of Settings. {v} is when the app was built, e.g. Dec 11, 2026, 12:10 PM.",
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "dateAndTime": "{date}, {time}",
+  "@dateAndTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "@version": {
     "placeholders": {
       "v": {

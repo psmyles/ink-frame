@@ -47,4 +47,9 @@ abstract final class AppConfig {
 
   /// Starts with developer mode on (it can also be turned on in Account).
   static const devMode = bool.fromEnvironment('DEV_MODE');
+
+  /// When this copy was built (UTC, ISO 8601): the version people see, in their own
+  /// time zone. The build commands in docs/running.md pass
+  /// `--dart-define=BUILD_TIME=$(date -u +%FT%TZ)`; without it, pubspec.yaml's version shows.
+  static const buildTime = String.fromEnvironment('BUILD_TIME');
 }

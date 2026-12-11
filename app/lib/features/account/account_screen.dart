@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -19,9 +18,8 @@ import '../../state/frame_admin.dart';
 import '../../state/photos.dart';
 import '../../state/providers.dart';
 import '../../widgets/adaptive_shell.dart';
+import '../../widgets/app_version.dart';
 import '../../widgets/text_prompt.dart';
-
-final _versionProvider = FutureProvider<String>((ref) async => (await PackageInfo.fromPlatform()).version);
 
 /// The name you go by: from a frame you're on, else the one you last joined with.
 final _myNameProvider = FutureProvider<String?>((ref) async {
@@ -172,7 +170,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final theme = Theme.of(context);
     final frames = ref.watch(framesProvider).value ?? [];
     final devMode = ref.watch(devModeProvider).value ?? false;
-    final version = ref.watch(_versionProvider).value ?? '';
+    final version = appVersion(context, ref.watch(packageVersionProvider).value ?? '');
     final name = ref.watch(_myNameProvider).value;
 
     return Scaffold(

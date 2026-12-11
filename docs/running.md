@@ -87,13 +87,16 @@ The terminal shows the app's log. Keys:
 ## Building app files
 
 Add the same `--dart-define` options to a build when you want them in it.
+`BUILD_TIME` is the app's version (the bottom of Settings, and Account): when it was
+built, shown in the phone's own time zone. A build without it shows `pubspec.yaml`'s
+version instead.
 
 | Platform | Command | Result |
 |---|---|---|
-| macOS | `flutter build macos` | `build/macos/Build/Products/Release/ink_frame.app` |
-| Android | `flutter build apk --release` | `build/app/outputs/flutter-apk/app-release.apk`. Signed with the debug key: fine for your own phones, not for the Play Store. |
-| Windows | `flutter build windows --dart-define-from-file=.env.local` | `build\windows\x64\runner\Release\ink_frame.exe` |
-| iPhone | `flutter run --release -d <iphone-id>` | installs on the connected iPhone. An `.ipa` for TestFlight needs distribution signing. |
+| macOS | `flutter build macos --dart-define=BUILD_TIME=$(date -u +%FT%TZ)` | `build/macos/Build/Products/Release/ink_frame.app` |
+| Android | `flutter build apk --release --dart-define=BUILD_TIME=$(date -u +%FT%TZ)` | `build/app/outputs/flutter-apk/app-release.apk`. Signed with the debug key: fine for your own phones, not for the Play Store. |
+| Windows | `flutter build windows --dart-define-from-file=.env.local --dart-define=BUILD_TIME=$([DateTime]::UtcNow.ToString('s'))Z` (PowerShell) | `build\windows\x64\runner\Release\ink_frame.exe` |
+| iPhone | `flutter run --release -d <iphone-id> --dart-define=BUILD_TIME=$(date -u +%FT%TZ)` | installs on the connected iPhone. An `.ipa` for TestFlight needs distribution signing. |
 
 ## The pretend frame (`tools/ble_frame`)
 

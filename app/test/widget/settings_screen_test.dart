@@ -2,6 +2,7 @@
 // others read. The battery warning is app-only ("Saved", no "next check").
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ink_frame/battery/battery_watch.dart';
 import 'package:ink_frame/data/api_error.dart';
 import 'package:ink_frame/data/frames_repository.dart';
@@ -404,5 +405,20 @@ void main() {
     expect(find.text('Change'), findsNothing);
     expect(find.text('Disconnect'), findsNothing);
     expect(find.text('Connect a different frame'), findsNothing);
+  });
+
+  testWidgets("the app's version is at the bottom, apart from the frame's software", (tester) async {
+    PackageInfo.setMockInitialValues(appName: 'Ink Frame', packageName: 'com.psmyles.inkframe', version: '1.0.0', buildNumber: '1', buildSignature: '');
+    for (final owner in [true, false]) {
+      await open(tester, owner: owner);
+      // A test build has no BUILD_TIME, so pubspec.yaml's version shows.
+      final version = find.text('App version 1.0.0');
+      await tester.scrollUntilVisible(version, 200);
+      expect(version, findsOneWidget);
+      final list = tester.getRect(find.byType(ListView));
+      final last = find.descendant(of: find.byType(ListView), matching: find.byType(Text)).last;
+      expect(tester.widget<Text>(last).data, 'App version 1.0.0');
+      expect(tester.getRect(version).bottom, lessThanOrEqualTo(list.bottom));
+    }
   });
 }

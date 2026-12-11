@@ -886,6 +886,18 @@ abstract class AppLocalizations {
   /// **'Version {v}'**
   String version(String v);
 
+  /// At the bottom of Settings. {v} is when the app was built, e.g. Dec 11, 2026, 12:10 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'App version {v}'**
+  String appVersion(String v);
+
+  /// No description provided for @dateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {time}'**
+  String dateAndTime(String date, String time);
+
   /// No description provided for @developerMode.
   ///
   /// In en, this message translates to:
