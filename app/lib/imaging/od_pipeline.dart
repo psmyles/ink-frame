@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'color_space.dart';
 import 'dither.dart' show Kernel;
+import 'grey_tone.dart';
 import 'palette.dart';
 import 'tone.dart';
 
@@ -61,6 +62,7 @@ class OdSettings {
     this.clarityRadius = 2,
     this.hueSatBands = const [1, 1, 1, 1, 1, 1],
     this.rangeMapping = RangeMapping.luminance,
+    this.greyTone,
   });
 
   final double exposure, saturation;
@@ -83,6 +85,10 @@ class OdSettings {
 
   /// Used when [compressDynamicRange] is on.
   final RangeMapping rangeMapping;
+
+  /// Greyscale panels only: the photo's tone before the lightness mapping
+  /// (grey_tone.dart). Null (and on colour panels): none.
+  final GreyTone? greyTone;
 
   /// opendithering's Balanced preset (the starting point of Auto-tune).
   static const balanced = OdSettings();
@@ -110,6 +116,7 @@ class OdSettings {
     int? clarityRadius,
     List<double>? hueSatBands,
     RangeMapping? rangeMapping,
+    GreyTone? greyTone,
   }) =>
       OdSettings(
         exposure: exposure ?? this.exposure,
@@ -134,6 +141,7 @@ class OdSettings {
         clarityRadius: clarityRadius ?? this.clarityRadius,
         hueSatBands: hueSatBands ?? this.hueSatBands,
         rangeMapping: rangeMapping ?? this.rangeMapping,
+        greyTone: greyTone ?? this.greyTone,
       );
 
   /// From opendithering's JSON field names (test vectors).
@@ -191,7 +199,10 @@ const _kernels = {
 void adjust(Uint8List rgba, int width, int height, Palette palette, OdSettings s) {
   // A greyscale panel shows lightness only: work on that from the start, so colour
   // never reaches the dithering (where its error would spread as blotches of grey).
-  if (palette.isGrey) toLuminance(rgba);
+  if (palette.isGrey) {
+    toLuminance(rgba);
+    if (s.greyTone != null) applyGreyTone(rgba, width, height, s.greyTone!);
+  }
   if (s.clarity != 0) applyClarity(rgba, width, height, s.clarity, s.clarityRadius);
   if (s.compressDynamicRange) {
     final (black, white) = blackWhite(palette);

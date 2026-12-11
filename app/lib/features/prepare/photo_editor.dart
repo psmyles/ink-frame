@@ -249,7 +249,8 @@ class _HoldButton extends StatelessWidget {
 }
 
 /// Automatic, three plain sliders (two on a greyscale panel: no Colour), the dot
-/// pattern behind More options, then Use for all / Start over.
+/// pattern behind More options (on a greyscale panel, after Whites, Highlights,
+/// Mid-tones, Shadows, Blacks and Detail), then Use for all / Start over.
 /// No technical words (app-flow §3.3).
 class AdjustControls extends StatelessWidget {
   const AdjustControls({
@@ -270,7 +271,9 @@ class AdjustControls extends StatelessWidget {
   /// Null with a single photo.
   final VoidCallback? onUseForAll;
 
-  /// False for a greyscale panel, whose photos are lightness only.
+  /// False for a greyscale panel, whose photos are lightness only: no Colour, but
+  /// the tone sliders under More options, and Automatic's hint says what it does
+  /// there.
   final bool showColour;
 
   @override
@@ -309,7 +312,7 @@ class AdjustControls extends StatelessWidget {
       children: [
         SwitchListTile(
           title: Text(l.automatic),
-          subtitle: Text(l.automaticHint),
+          subtitle: Text(showColour ? l.automaticHint : l.automaticHintGrey),
           value: value.automatic,
           onChanged: (v) => onChanged(value.copyWith(automatic: v)),
         ),
@@ -326,22 +329,40 @@ class AdjustControls extends StatelessWidget {
           shape: const Border(),
           collapsedShape: const Border(),
           title: Text(l.moreOptions),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          childrenPadding: const EdgeInsets.only(bottom: 12),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.dotPattern, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final e in patterns.entries)
-                  ChoiceChip(
-                    label: Text(e.value),
-                    selected: value.pattern == e.key,
-                    onSelected: (_) => onChanged(value.copyWith(pattern: e.key)),
+            // Greyscale panels: the tone, lightest to darkest, as in photo editors.
+            if (!showColour) ...[
+              slider(l.whites, value.whites, (x) => value.copyWith(whites: x)),
+              slider(l.highlights, value.highlights, (x) => value.copyWith(highlights: x)),
+              slider(l.midtones, value.midtones, (x) => value.copyWith(midtones: x)),
+              slider(l.shadows, value.shadows, (x) => value.copyWith(shadows: x)),
+              slider(l.blacks, value.blacks, (x) => value.copyWith(blacks: x)),
+              slider(l.detail, value.detail, (x) => value.copyWith(detail: x)),
+              const SizedBox(height: 12),
+            ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.dotPattern, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final e in patterns.entries)
+                        ChoiceChip(
+                          label: Text(e.value),
+                          selected: value.pattern == e.key,
+                          onSelected: (_) => onChanged(value.copyWith(pattern: e.key)),
+                        ),
+                    ],
                   ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

@@ -619,6 +619,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Makes the photo look as close to the original as the frame\'s colours allow.';
 
   @override
+  String get automaticHintGrey =>
+      'Uses the frame\'s full range of greys, with crisp detail.';
+
+  @override
   String get brightness => 'Brightness';
 
   @override
@@ -629,6 +633,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreOptions => 'More options';
+
+  @override
+  String get whites => 'Whites';
+
+  @override
+  String get highlights => 'Highlights';
+
+  @override
+  String get midtones => 'Mid-tones';
+
+  @override
+  String get shadows => 'Shadows';
+
+  @override
+  String get blacks => 'Blacks';
+
+  @override
+  String get detail => 'Detail';
 
   @override
   String get dotPattern => 'Dot pattern';

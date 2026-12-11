@@ -222,9 +222,9 @@ Reworked 2026-10-02 after trying it on desktop: the old single screen hid how to
 - **No waiting on changes, no Apply button:** a slider change shows its frame look a moment later (the previous look stays up with "Updating…" meanwhile, never flashing back to the photo). After the crop moves, a quick look uses Automatic's previous settings, and the tuned look follows once the photo has been still for half a second.
 - **Layout:** the canvas never scrolls away. Narrow windows: canvas on top, controls scroll below it. Wide or landscape windows: canvas on the left, controls in a side panel (the hint and buttons stay under the canvas when there's height for them).
 - **Adjustments** are visible in the editor without a heading (you only get here by choosing to change a photo), plain words only, no end labels on the sliders, and apply to **this photo**: **Use for all** copies them to the rest.
-  - **Automatic (recommended)**: on by default.
-  - **Brightness**, **Contrast**, **Colour**: sliders centred on Automatic's choice (or on neutral when Automatic is off).
-  - **More options ▸**: **Dot pattern**: *Fine* (default), *Smooth*, *Crisp*, *Grid*, *Grainy*.
+  - **Automatic (recommended)**: on by default. Its hint on a colour frame: "Makes the photo look as close to the original as the frame's colours allow."; on a grey frame (the E1003), where it gives the photo the look of the user's own edits (PLAN.md §8.3 step 5b): "Uses the frame's full range of greys, with crisp detail."
+  - **Brightness**, **Contrast**, **Colour**: sliders centred on Automatic's choice (or on neutral when Automatic is off). A grey frame has no Colour.
+  - **More options ▸**: on a grey frame first **Whites**, **Highlights**, **Mid-tones**, **Shadows**, **Blacks** (lightest to darkest, as in photo editors) and **Detail**, centred like the others; then **Dot pattern**: *Fine* (default), *Smooth*, *Crisp*, *Grid*, *Grainy*.
   - **Start over** undoes the crop, rotation and adjustments (next to Use for all, same button style).
   - Words avoided in the UI: dither, kernel, error diffusion, serpentine, Bayer, gamma, saturation.
 - ‹ › step through the photos; **Done** returns to the overview.

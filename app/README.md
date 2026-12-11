@@ -67,6 +67,8 @@ Sign-in buttons only appear for providers that are configured.
 ```sh
 flutter test                                            # unit, widget, imaging (golden parity); no network
 PHOTOS=<dir> flutter test test/imaging/png_bench_test.dart   # PNG size benchmark on real photos
+PHOTOS=<dir> [OUT=<dir>] flutter test test/imaging/grey_bench_test.dart   # the E1003: Automatic, sizes, timings
+SOURCES=<dir> EXPORTS=<dir> [OUT=<dir>] flutter test test/imaging/grey_look_bench_test.dart   # the E1003's look against hand-edited exports
 deno run --allow-all ../tools/dev/app-live-test.ts      # against the dev project (needs no dev frame; see CLAUDE.md for a throwaway one)
 PREVIEW=1 flutter test test/preview --update-goldens    # renders screens to test/preview/out/ for a look
 deno run --allow-all ../tools/dev/provision-live-test.ts  # the setup wizard's steps against the real Management API

@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'fidelity.dart';
+import 'grey_tone.dart';
 import 'od_pipeline.dart';
 import 'palette.dart';
 import 'resize.dart';
@@ -27,7 +28,8 @@ const OdSettings faithful = OdSettings(
   rangeMapping: RangeMapping.mediaRelativeNeutral,
 );
 
-/// [faithful] for a greyscale panel: lightness spread evenly over its greys.
+/// [faithful] for a greyscale panel: lightness spread evenly over its greys, its
+/// tone left as it is (Adjust's tone sliders work on [OdSettings.greyTone]).
 const OdSettings faithfulGrey = OdSettings(
   saturation: 1,
   strength: 0,
@@ -35,6 +37,7 @@ const OdSettings faithfulGrey = OdSettings(
   errorSpace: ColorSpace.linear,
   distSpace: ColorSpace.oklab,
   rangeMapping: RangeMapping.lightness,
+  greyTone: GreyTone.neutral,
 );
 
 /// The untuned starting point for [palette]'s panel.
@@ -43,14 +46,16 @@ OdSettings faithfulFor(Palette palette) => palette.isGrey ? faithfulGrey : faith
 /// The most pixels Automatic's search works on (it runs the pipeline ~30 times):
 /// about the E1002's half size (400×240), so a larger panel costs no more time. On
 /// the E1003's 1872×1404 (half size 936×702) it found the same settings on 6 of 6
-/// photos in 1.2 s instead of 8.1 s.
+/// photos in 1.2 s instead of 8.1 s (before grey panels got [autoGreyTone], which
+/// measures the photo on a copy of this size instead).
 const tuneMaxPixels = 100000;
 
-/// Per-photo settings that make the frame's picture closest to [rgba] (already at
-/// the display size). Searches exposure, colour, contrast and shadow lift on a
-/// half-size copy, smaller if that's over [maxPixels] (~0.7 s per photo on a desktop).
-/// With the lightness mapping (grey panels), the photo as that mapping shows it is
-/// the target, so the search keeps it rather than undoing its brightening.
+/// Per-photo settings for [rgba] (already at the display size).
+/// - Colour panels: the frame's picture closest to the photo. Searches exposure,
+///   colour, contrast and shadow lift on a half-size copy, smaller if that's over
+///   [maxPixels] (~0.7 s per photo on a desktop).
+/// - Greyscale panels: the user's look rather than the closest picture (muted on the
+///   E1003's narrow range): [autoGreyTone] on the same copy, no search (~20 ms).
 OdSettings autoSettings(Uint8List rgba, int w, int h, Palette palette, {OdSettings? base, int maxPixels = tuneMaxPixels}) {
   base ??= faithfulFor(palette);
   var hw = w ~/ 2, hh = h ~/ 2;
@@ -60,6 +65,7 @@ OdSettings autoSettings(Uint8List rgba, int w, int h, Palette palette, {OdSettin
     hh = (hh * f).round();
   }
   final small = cropResize(rgba, w, h, CropRect(0, 0, w.toDouble(), h.toDouble()), hw, hh);
+  if (base.greyTone != null && palette.isGrey) return base.copyWith(greyTone: autoGreyTone(small, hw, hh));
   final fid = Fidelity(small, hw, hh, palette, sigma: 0.75, lightnessMapped: base.rangeMapping == RangeMapping.lightness);
   double score(OdSettings s) => fid.score(runPipeline(small, hw, hh, palette, s));
 

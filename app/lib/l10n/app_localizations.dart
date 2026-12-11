@@ -1060,6 +1060,12 @@ abstract class AppLocalizations {
   /// **'Makes the photo look as close to the original as the frame\'s colours allow.'**
   String get automaticHint;
 
+  /// No description provided for @automaticHintGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the frame\'s full range of greys, with crisp detail.'**
+  String get automaticHintGrey;
+
   /// No description provided for @brightness.
   ///
   /// In en, this message translates to:
@@ -1083,6 +1089,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More options'**
   String get moreOptions;
+
+  /// No description provided for @whites.
+  ///
+  /// In en, this message translates to:
+  /// **'Whites'**
+  String get whites;
+
+  /// No description provided for @highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get highlights;
+
+  /// No description provided for @midtones.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-tones'**
+  String get midtones;
+
+  /// No description provided for @shadows.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadows'**
+  String get shadows;
+
+  /// No description provided for @blacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Blacks'**
+  String get blacks;
+
+  /// No description provided for @detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get detail;
 
   /// No description provided for @dotPattern.
   ///
